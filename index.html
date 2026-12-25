@@ -12,62 +12,26 @@
 <style>
 /* Layout: one step per screen under a sticky A-C-B-D-E strip; a Review screen ends the flow with the PDF export. */
 :root {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --ink: #000000;
-  --muted: #4a5565;
-  --line: #d3d9e1;
-  --accent: #0a6ce0;          /* azure */
-  --accent-ink: #ffffff;
-  --accent-soft: #e7f1ff;
+  --bg: #262b30;              /* charcoal */
+  --surface: #30363c;
+  --ink: #ffffff;
+  --muted: #b4bdc8;
+  --line: #474f58;
+  --accent: #4da3ff;          /* azure */
+  --accent-ink: #000000;
+  --accent-soft: #1d3b5c;
   --scarlet: #ff2400;
   --glyph-bg: #000000;
   --glyph-ink: #ff2400;
-  --help: #0a6ce0;
-  --mixed: #6b7584;
-  --mixed-ink: #ffffff;
-  --harm: #ff2400;
-  --font-body: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
-  --font-display: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --surface: #0d0d0d;
-    --ink: #ffffff;
-    --muted: #a9b4c3;
-    --line: #2b3038;
-    --accent: #3d9bff;
-    --accent-ink: #000000;
-    --accent-soft: #0a1f3a;
-    --scarlet: #ff2400;
-    --glyph-bg: #ff2400;
-    --glyph-ink: #000000;
-    --help: #3d9bff;
-    --mixed: #8a94a3;
-    --mixed-ink: #000000;
-    --harm: #ff2400;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #0d0d0d;
-  --ink: #ffffff;
-  --muted: #a9b4c3;
-  --line: #2b3038;
-  --accent: #3d9bff;
-  --accent-ink: #000000;
-  --accent-soft: #0a1f3a;
-  --scarlet: #ff2400;
-  --glyph-bg: #ff2400;
-  --glyph-ink: #000000;
-  --help: #3d9bff;
+  --help: #4da3ff;
   --mixed: #8a94a3;
   --mixed-ink: #000000;
   --harm: #ff2400;
+  --font-body: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
+  --font-display: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
+html { background: var(--bg); }
 * { box-sizing: border-box; }
 body {
   background: var(--bg);
