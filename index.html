@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A step-by-step ABCDE worksheet (Act, Consequences, Belief, Disputation, Effective thought) with a Save as PDF button.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<title>ABCDE disputation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one step per screen under a sticky A-C-B-D-E strip; a Review screen ends the flow with the PDF export. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #000000;
+  --muted: #4a5565;
+  --line: #d3d9e1;
+  --accent: #0a6ce0;          /* azure */
+  --accent-ink: #ffffff;
+  --accent-soft: #e7f1ff;
+  --scarlet: #ff2400;
+  --glyph-bg: #000000;
+  --glyph-ink: #ff2400;
+  --help: #0a6ce0;
+  --mixed: #6b7584;
+  --mixed-ink: #ffffff;
+  --harm: #ff2400;
+  --font-body: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", Calibri, Carlito, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --surface: #0d0d0d;
+    --ink: #ffffff;
+    --muted: #a9b4c3;
+    --line: #2b3038;
+    --accent: #3d9bff;
+    --accent-ink: #000000;
+    --accent-soft: #0a1f3a;
+    --scarlet: #ff2400;
+    --glyph-bg: #ff2400;
+    --glyph-ink: #000000;
+    --help: #3d9bff;
+    --mixed: #8a94a3;
+    --mixed-ink: #000000;
+    --harm: #ff2400;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #0d0d0d;
+  --ink: #ffffff;
+  --muted: #a9b4c3;
+  --line: #2b3038;
+  --accent: #3d9bff;
+  --accent-ink: #000000;
+  --accent-soft: #0a1f3a;
+  --scarlet: #ff2400;
+  --glyph-bg: #ff2400;
+  --glyph-ink: #000000;
+  --help: #3d9bff;
+  --mixed: #8a94a3;
+  --mixed-ink: #000000;
+  --harm: #ff2400;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+header.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 9;
+  background: var(--bg);
+  padding-block: 14px 10px;
+  border-bottom: 2px solid var(--scarlet);
+}
+.title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.title h1 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin: 0; letter-spacing: .01em; }
+.title span { color: var(--muted); font-size: .85rem; }
+nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr) 1.6fr; gap: 6px; }
+nav.tabs button {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+}
+nav.tabs button.review { font-family: var(--font-body); font-size: .95rem; }
+nav.tabs button[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+nav.tabs button.done:not([aria-current="step"])::after {
+  content: "";
+  position: absolute; top: 5px; right: 5px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--scarlet);
+}
+button:focus-visible, textarea:focus-visible, input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+main { padding-top: 22px; }
+section.step { display: flex; flex-direction: column; gap: 18px; }
+.head { display: flex; align-items: center; gap: 14px; }
+.glyph {
+  font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; line-height: 1;
+  width: 62px; height: 62px; flex: none;
+  display: grid; place-items: center;
+  background: var(--glyph-bg); color: var(--glyph-ink); border-radius: 8px;
+}
+.head h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; text-wrap: balance; }
+.head p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > .lab { font-weight: 700; font-size: .95rem; }
+.field .hint { color: var(--muted); font-size: .88rem; margin-top: -2px; }
+textarea {
+  width: 100%;
+  font: inherit; font-size: 16px; line-height: 1.45;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 11px 12px; min-height: 88px; resize: vertical;
+}
+textarea::placeholder { color: var(--muted); opacity: .8; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.slider label { grid-column: 1 / -1; font-weight: 700; font-size: .95rem; }
+.slider output { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.2ch; text-align: right; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit; font-size: .92rem; color: var(--ink);
+  background: var(--accent-soft); border: 1px solid transparent;
+  border-radius: 999px; padding: 8px 13px; min-height: 40px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); }
+.prompts { display: grid; gap: 8px; }
+.prompt {
+  text-align: left; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px 12px; cursor: pointer; display: grid; gap: 1px;
+}
+.prompt strong { font-size: .95rem; }
+.prompt span { color: var(--muted); font-size: .88rem; }
+.prompt:hover { border-color: var(--accent); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom: 8px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label {
+  display: grid; place-items: center; min-height: 46px;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+  font-weight: 700; cursor: pointer;
+}
+.seg input:checked + label.helpful { background: var(--help); border-color: var(--help); color: var(--accent-ink); }
+.seg input:checked + label.mixed { background: var(--mixed); border-color: var(--mixed); color: var(--mixed-ink); }
+.seg input:checked + label.harmful { background: var(--harm); border-color: var(--harm); color: #000000; }
+.nav { display: flex; gap: 10px; margin-top: 4px; }
+.btn {
+  font: inherit; font-weight: 700; min-height: 48px; padding: 0 20px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); flex: 1; }
+.btn.quiet { color: var(--muted); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.summary { display: grid; gap: 12px; }
+.sum {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 12px 14px; display: grid; grid-template-columns: 34px 1fr; gap: 4px 12px; min-width: 0;
+}
+.sum .k { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.3rem; grid-row: span 3; }
+.sum h3 { margin: 0; font-size: .95rem; }
+.sum dl { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.sum dt { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
+.sum dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sum dd.empty { color: var(--muted); font-style: italic; }
+.pill { display: inline-block; font-weight: 700; padding: 1px 12px; border-radius: 999px; }
+.pill.helpful { background: var(--help); color: var(--accent-ink); }
+.pill.mixed { background: var(--mixed); color: var(--mixed-ink); }
+.pill.harmful { background: var(--harm); color: #000000; }
+.status { min-height: 1.4em; color: var(--muted); font-size: .92rem; }
+.status.err { color: var(--ink); font-weight: 700; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  section.step { animation: rise .18s ease-out; }
+  @keyframes rise { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="title"><h1>ABCDE disputation</h1><span id="where">Step 1 of 6</span></div>
+    <nav class="tabs" id="tabs" aria-label="Steps"></nav>
+  </header>
+
+  <main>
+    <!-- A -->
+    <section class="step" data-step="0" aria-labelledby="h-a">
+      <div class="head"><div class="glyph" aria-hidden="true">A</div><div><h2 id="h-a">Act</h2><p>The stimulus that set off the reaction.</p></div></div>
+      <div class="field">
+        <label for="f-a">What happened?</label>
+        <div class="hint">Facts a camera could record. No interpretation yet.</div>
+        <textarea id="f-a" data-key="a" placeholder="e.g. The vendor confirmed the delivery would slip by two weeks."></textarea>
+      </div>
+      <div class="nav"><button class="btn primary" data-go="1">Next: Consequences</button></div>
+    </section>
+
+    <!-- C -->
+    <section class="step" data-step="1" aria-labelledby="h-c" hidden>
+      <div class="head"><div class="glyph" aria-hidden="true">C</div><div><h2 id="h-c">Consequences</h2><p>What the reaction did, across three layers.</p></div></div>
+      <div class="field">
+        <label for="f-ce">Emotional</label>
+        <textarea id="f-ce" data-key="ce" placeholder="What did you feel? Name it in a word or two."></textarea>
+      </div>
+      <div class="slider">
+        <label for="s-ci">Emotional intensity</label>
+        <input type="range" id="s-ci" data-key="ci" min="0" max="10" step="1" value="5">
+        <output for="s-ci" id="o-ci">5 / 10</output>
+      </div>
+      <div class="field">
+        <label for="f-cp">Physiological</label>
+        <textarea id="f-cp" data-key="cp" placeholder="Where did you feel it in the body? Heart rate, jaw, stomach, breath."></textarea>
+      </div>
+      <div class="field">
+        <label for="f-cb">Behavioural</label>
+        <textarea id="f-cb" data-key="cb" placeholder="What did you do, or avoid doing, because of it?"></textarea>
+      </div>
+      <div class="nav"><button class="btn" data-go="0">Back</button><button class="btn primary" data-go="2">Next: Belief</button></div>
+    </section>
+
+    <!-- B -->
+    <section class="step" data-step="2" aria-labelledby="h-b" hidden>
+      <div class="head"><div class="glyph" aria-hidden="true">B</div><div><h2 id="h-b">Belief</h2><p>The belief that could have produced those consequences.</p></div></div>
+      <div class="field">
+        <label for="f-b">What do you believe that makes A lead to C?</label>
+        <div class="hint">Repeated thoughts turn into beliefs. Write it as a plain sentence. Tap a starter to begin it.</div>
+        <div class="chips" id="starters"></div>
+        <textarea id="f-b" data-key="b" placeholder="e.g. A delay means I have failed the client."></textarea>
+      </div>
+      <div class="slider">
+        <label for="s-bs">How strongly do you hold it right now?</label>
+        <input type="range" id="s-bs" data-key="bs" min="0" max="100" step="5" value="70">
+        <output for="s-bs" id="o-bs">70%</output>
+      </div>
+      <div class="nav"><button class="btn" data-go="1">Back</button><button class="btn primary" data-go="3">Next: Disputation</button></div>
+    </section>
+
+    <!-- D -->
+    <section class="step" data-step="3" aria-labelledby="h-d" hidden>
+      <div class="head"><div class="glyph" aria-hidden="true">D</div><div><h2 id="h-d">Disputation</h2><p>Put the belief up against an opponent.</p></div></div>
+      <fieldset>
+        <legend>Was the consequence helpful or harmful?</legend>
+        <div class="seg">
+          <input type="radio" name="verdict" id="v-help" value="Helpful"><label class="helpful" for="v-help">Helpful</label>
+          <input type="radio" name="verdict" id="v-mixed" value="Mixed"><label class="mixed" for="v-mixed">Mixed</label>
+          <input type="radio" name="verdict" id="v-harm" value="Harmful"><label class="harmful" for="v-harm">Harmful</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <span class="lab">Attack lines</span>
+        <div class="hint">Tap one to add it to your dispute below.</div>
+        <div class="prompts" id="prompts"></div>
+      </div>
+      <div class="field">
+        <label for="f-d">Your dispute</label>
+        <textarea id="f-d" data-key="d" style="min-height:130px" placeholder="Argue against the belief from B."></textarea>
+      </div>
+      <div class="nav"><button class="btn" data-go="2">Back</button><button class="btn primary" data-go="4">Next: Effective</button></div>
+    </section>
+
+    <!-- E -->
+    <section class="step" data-step="4" aria-labelledby="h-e" hidden>
+      <div class="head"><div class="glyph" aria-hidden="true">E</div><div><h2 id="h-e">Effective thought and response</h2><p>What survives the dispute, and what to do with it.</p></div></div>
+      <div class="field">
+        <label for="f-et">Effective thought</label>
+        <textarea id="f-et" data-key="et" placeholder="The belief I can hold instead."></textarea>
+      </div>
+      <div class="field">
+        <label for="f-er">Effective response</label>
+        <textarea id="f-er" data-key="er" placeholder="What I will do that helps me."></textarea>
+      </div>
+      <div class="slider">
+        <label for="s-ba">How strongly do you hold the original belief now?</label>
+        <input type="range" id="s-ba" data-key="ba" min="0" max="100" step="5" value="40">
+        <output for="s-ba" id="o-ba">40%</output>
+      </div>
+      <div class="nav"><button class="btn" data-go="3">Back</button><button class="btn primary" data-go="5">Review</button></div>
+    </section>
+
+    <!-- Review -->
+    <section class="step" data-step="5" aria-labelledby="h-r" hidden>
+      <div class="head"><div class="glyph" aria-hidden="true" style="font-size:1.6rem">&#10003;</div><div><h2 id="h-r">Review</h2><p>Check the round, then save it as a PDF.</p></div></div>
+      <div class="summary" id="summary"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="nav">
+        <button class="btn" data-go="4">Back</button>
+        <button class="btn primary" id="export">Export PDF</button>
+      </div>
+      <div class="nav"><button class="btn quiet" id="reset" style="flex:1">Start a new round</button></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  var LETTERS = ['A', 'C', 'B', 'D', 'E'];
+  var steps = Array.prototype.slice.call(document.querySelectorAll('section.step'));
+  var tabsEl = document.getElementById('tabs');
+  var whereEl = document.getElementById('where');
+  var statusEl = document.getElementById('status');
+  var current = 0;
+
+  var STARTERS = ['I must\u2026', 'I should\u2026', 'People should\u2026', 'It means I am\u2026', 'It is unbearable if\u2026', 'I can\u2019t handle\u2026'];
+  var PROMPTS = [
+    ['Evidence', 'What facts support this belief, and what facts contradict it?'],
+    ['Alternatives', 'What else could explain A?'],
+    ['Implications', 'If it is true, what does it actually mean? Is the catastrophe justified?'],
+    ['Usefulness', 'Does holding this belief help me act the way I want?']
+  ];
+
+  /* tabs */
+  LETTERS.concat(['Review']).forEach(function (l, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = l;
+    if (i === 5) b.className = 'review';
+    b.setAttribute('aria-label', i === 5 ? 'Review and export' : 'Step ' + l);
+    b.addEventListener('click', function () { show(i); });
+    tabsEl.appendChild(b);
+  });
+  var tabs = Array.prototype.slice.call(tabsEl.children);
+
+  /* chips */
+  var startersEl = document.getElementById('starters');
+  STARTERS.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = s;
+    b.addEventListener('click', function () {
+      var t = document.getElementById('f-b');
+      t.value = t.value ? t.value.replace(/\s*$/, ' ') + s : s;
+      t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+      refreshTabs();
+    });
+    startersEl.appendChild(b);
+  });
+  var promptsEl = document.getElementById('prompts');
+  PROMPTS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'prompt';
+    var s = document.createElement('strong'); s.textContent = p[0];
+    var q = document.createElement('span'); q.textContent = p[1];
+    b.appendChild(s); b.appendChild(q);
+    b.addEventListener('click', function () {
+      var t = document.getElementById('f-d');
+      t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + p[0] + ': ';
+      t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+      refreshTabs();
+    });
+    promptsEl.appendChild(b);
+  });
+
+  /* sliders */
+  function bindSlider(id, out, fmt) {
+    var el = document.getElementById(id), o = document.getElementById(out);
+    function upd() { o.textContent = fmt(el.value); }
+    el.addEventListener('input', upd); upd();
+  }
+  bindSlider('s-ci', 'o-ci', function (v) { return v + ' / 10'; });
+  bindSlider('s-bs', 'o-bs', function (v) { return v + '%'; });
+  bindSlider('s-ba', 'o-ba', function (v) { return v + '%'; });
+
+  /* state read straight from the form */
+  function val(id) { return document.getElementById(id).value.replace(/\s+$/, ''); }
+  function getData() {
+    var v = document.querySelector('input[name="verdict"]:checked');
+    return {
+      a: val('f-a'), ce: val('f-ce'), ci: val('s-ci'), cp: val('f-cp'), cb: val('f-cb'),
+      b: val('f-b'), bs: val('s-bs'), verdict: v ? v.value : '', d: val('f-d'),
+      et: val('f-et'), er: val('f-er'), ba: val('s-ba')
+    };
+  }
+  function filled(i) {
+    var d = getData();
+    return [!!d.a, !!(d.ce || d.cp || d.cb), !!d.b, !!(d.verdict || d.d), !!(d.et || d.er)][i] || false;
+  }
+  function refreshTabs() {
+    tabs.forEach(function (t, i) {
+      t.classList.toggle('done', i < 5 && filled(i));
+      if (i === current) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('input', refreshTabs);
+  document.addEventListener('change', refreshTabs);
+
+  /* navigation */
+  function show(i) {
+    current = i;
+    steps.forEach(function (s, n) { s.hidden = n !== i; });
+    whereEl.textContent = i === 5 ? 'Review' : 'Step ' + (i + 1) + ' of 6';
+    if (i === 5) renderSummary();
+    refreshTabs();
+    statusEl.textContent = ''; statusEl.className = 'status';
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    b.addEventListener('click', function () { show(parseInt(b.getAttribute('data-go'), 10)); });
+  });
+
+  /* summary */
+  function row(dl, label, text, node) {
+    var dt = document.createElement('dt'); dt.textContent = label;
+    var dd = document.createElement('dd');
+    if (node) dd.appendChild(node);
+    else if (text) dd.textContent = text;
+    else { dd.textContent = 'Blank'; dd.className = 'empty'; }
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+  function block(letter, title, fill) {
+    var box = document.createElement('div'); box.className = 'sum';
+    var k = document.createElement('div'); k.className = 'k'; k.textContent = letter;
+    var h = document.createElement('h3'); h.textContent = title;
+    var dl = document.createElement('dl');
+    fill(dl);
+    box.appendChild(k); box.appendChild(h); box.appendChild(dl);
+    return box;
+  }
+  function renderSummary() {
+    var d = getData(), root = document.getElementById('summary');
+    root.textContent = '';
+    root.appendChild(block('A', 'Act', function (dl) { row(dl, 'What happened', d.a); }));
+    root.appendChild(block('C', 'Consequences', function (dl) {
+      row(dl, 'Emotional (intensity ' + d.ci + ' / 10)', d.ce);
+      row(dl, 'Physiological', d.cp);
+      row(dl, 'Behavioural', d.cb);
+    }));
+    root.appendChild(block('B', 'Belief', function (dl) {
+      row(dl, 'Belief', d.b);
+      row(dl, 'Strength before', d.bs + '%');
+    }));
+    root.appendChild(block('D', 'Disputation', function (dl) {
+      var node = null;
+      if (d.verdict) { node = document.createElement('span'); node.className = 'pill ' + d.verdict.toLowerCase(); node.textContent = d.verdict; }
+      row(dl, 'Consequence was', '', node || undefined);
+      row(dl, 'Dispute', d.d);
+    }));
+    root.appendChild(block('E', 'Effective', function (dl) {
+      row(dl, 'Effective thought', d.et);
+      row(dl, 'Effective response', d.er);
+      row(dl, 'Original belief strength now', d.ba + '%');
+    }));
+  }
+
+  /* PDF */
+  function clean(s) {
+    return String(s)
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ');
+  }
+  function stamp() {
+    var n = new Date(), p = function (x) { return String(x).padStart(2, '0'); };
+    return {
+      file: n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()) + '-' + p(n.getHours()) + p(n.getMinutes()),
+      pretty: n.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    };
+  }
+  function buildPdf() {
+    var d = getData(), t = stamp();
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var M = 18, W = 210 - M * 2, y = 22, LH = 5.3;
+    var INK = [22, 33, 31], MUTED = [96, 112, 109], ACC = [10, 108, 224], SAF = [255, 36, 0];
+    function ensure(h) { if (y + h > 282) { doc.addPage(); y = 22; } }
+    function section(letter, title) {
+      ensure(16); y += 4;
+      doc.setDrawColor(201, 210, 207); doc.setLineWidth(0.3); doc.line(M, y - 3, M + W, y - 3);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(ACC[0], ACC[1], ACC[2]);
+      doc.text(letter, M, y + 3);
+      doc.setFontSize(12); doc.setTextColor(INK[0], INK[1], INK[2]);
+      doc.text(title, M + 9, y + 3);
+      y += 10;
+    }
+    function field(label, text) {
+      ensure(14);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+      doc.text(clean(label).toUpperCase(), M, y);
+      y += 4.8;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      if (text) {
+        doc.setTextColor(INK[0], INK[1], INK[2]);
+        doc.splitTextToSize(clean(text), W).forEach(function (ln) { ensure(LH); doc.text(ln, M, y); y += LH; });
+      } else {
+        doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+        doc.text('Blank', M, y); y += LH;
+      }
+      y += 3;
+    }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(INK[0], INK[1], INK[2]);
+    doc.text('ABCDE disputation', M, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+    doc.text(clean(t.pretty), M, y);
+    y += 3;
+    doc.setDrawColor(SAF[0], SAF[1], SAF[2]); doc.setLineWidth(0.9); doc.line(M, y, M + W, y);
+    y += 1;
+
+    section('A', 'Act');
+    field('What happened', d.a);
+    section('C', 'Consequences');
+    field('Emotional (intensity ' + d.ci + ' / 10)', d.ce);
+    field('Physiological', d.cp);
+    field('Behavioural', d.cb);
+    section('B', 'Belief');
+    field('Belief', d.b);
+    field('Strength before', d.bs + '%');
+    section('D', 'Disputation');
+    field('Consequence was', d.verdict);
+    field('Dispute', d.d);
+    section('E', 'Effective thought and response');
+    field('Effective thought', d.et);
+    field('Effective response', d.er);
+    field('Original belief strength now', d.ba + '%');
+
+    var n = doc.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(MUTED[0], MUTED[1], MUTED[2]);
+      doc.text('Page ' + i + ' of ' + n, 210 - M, 290, { align: 'right' });
+    }
+    return { blob: doc.output('blob'), name: 'ABCDE-' + t.file + '.pdf' };
+  }
+
+  function say(msg, err) { statusEl.textContent = msg; statusEl.className = 'status' + (err ? ' err' : ''); }
+
+  /* Standalone page: save through a normal browser download. */
+  var downloads = {
+    save: function (req) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var url = URL.createObjectURL(req.data);
+          var a = document.createElement('a');
+          a.href = url; a.download = req.filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          resolve({ status: 'saved' });
+        } catch (e) { reject({ code: 'unavailable' }); }
+      });
+    }
+  };
+  var exportBtn = document.getElementById('export');
+
+  exportBtn.addEventListener('click', function () {
+    if (!window.jspdf) { say('The PDF library did not load. Check your connection and reload the page.', true); return; }
+    if (!downloads) { say('Saving files is not available in this view.', true); return; }
+    var out;
+    try { out = buildPdf(); } catch (e) { say('Could not build the PDF. Try again.', true); return; }
+    say('Preparing the PDF\u2026');
+    downloads.save({ filename: out.name, data: out.blob }).then(function () {
+      say('Saved ' + out.name + ' to your downloads.');
+    }, function (e) {
+      var c = e && e.code;
+      if (c === 'declined') say('Not saved. Tap Export PDF to try again.');
+      else if (c === 'host_unavailable') say('This app cannot save files. Open the page in a browser or on a computer.', true);
+      else if (c === 'rate_limited') say('Too many save prompts. Wait a moment and try again.', true);
+      else say('The PDF could not be saved here.', true);
+    });
+  });
+
+  /* reset (two taps, no dialogs) */
+  var resetBtn = document.getElementById('reset'), armed = null;
+  resetBtn.addEventListener('click', function () {
+    if (!armed) {
+      resetBtn.textContent = 'Tap again to clear this round';
+      armed = setTimeout(function () { armed = null; resetBtn.textContent = 'Start a new round'; }, 4000);
+      return;
+    }
+    clearTimeout(armed); armed = null; resetBtn.textContent = 'Start a new round';
+    Array.prototype.forEach.call(document.querySelectorAll('textarea'), function (t) { t.value = ''; });
+    document.getElementById('s-ci').value = 5; document.getElementById('s-bs').value = 70; document.getElementById('s-ba').value = 40;
+    ['s-ci', 's-bs', 's-ba'].forEach(function (id) { document.getElementById(id).dispatchEvent(new Event('input')); });
+    var v = document.querySelector('input[name="verdict"]:checked'); if (v) v.checked = false;
+    show(0);
+  });
+
+  show(0);
+})();
+</script>
+
+</body>
+</html>
