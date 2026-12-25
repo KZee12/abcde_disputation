@@ -174,6 +174,7 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
 }
 .seg input:checked + label.helpful { background: var(--help); border-color: var(--help); color: var(--accent-ink); }
 .seg input:checked + label.mixed { background: var(--mixed); border-color: var(--mixed); color: var(--mixed-ink); }
+.seg input:checked + label.lvl { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .seg input:checked + label.harmful { background: var(--harm); border-color: var(--harm); color: #000000; }
 .nav { display: flex; gap: 10px; margin-top: 4px; }
 .btn {
@@ -234,11 +235,14 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
         <label for="f-ce">Emotional</label>
         <textarea id="f-ce" data-key="ce" placeholder="What did you feel? Name it in a word or two."></textarea>
       </div>
-      <div class="slider">
-        <label for="s-ci">Emotional intensity</label>
-        <input type="range" id="s-ci" data-key="ci" min="0" max="10" step="1" value="5">
-        <output for="s-ci" id="o-ci">5 / 10</output>
-      </div>
+      <fieldset>
+        <legend>Emotional intensity</legend>
+        <div class="seg">
+          <input type="radio" name="ci" id="ci-l" value="Low"><label class="lvl" for="ci-l">Low</label>
+          <input type="radio" name="ci" id="ci-m" value="Medium"><label class="lvl" for="ci-m">Medium</label>
+          <input type="radio" name="ci" id="ci-h" value="High"><label class="lvl" for="ci-h">High</label>
+        </div>
+      </fieldset>
       <div class="field">
         <label for="f-cp">Physiological</label>
         <textarea id="f-cp" data-key="cp" placeholder="Where did you feel it in the body? Heart rate, jaw, stomach, breath."></textarea>
@@ -259,11 +263,14 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
         <div class="chips" id="starters"></div>
         <textarea id="f-b" data-key="b" placeholder="e.g. A delay means I have failed the client."></textarea>
       </div>
-      <div class="slider">
-        <label for="s-bs">How strongly do you hold it right now?</label>
-        <input type="range" id="s-bs" data-key="bs" min="0" max="100" step="5" value="70">
-        <output for="s-bs" id="o-bs">70%</output>
-      </div>
+      <fieldset>
+        <legend>How strongly do you hold it right now?</legend>
+        <div class="seg">
+          <input type="radio" name="bs" id="bs-l" value="Low"><label class="lvl" for="bs-l">Low</label>
+          <input type="radio" name="bs" id="bs-m" value="Medium"><label class="lvl" for="bs-m">Medium</label>
+          <input type="radio" name="bs" id="bs-h" value="High"><label class="lvl" for="bs-h">High</label>
+        </div>
+      </fieldset>
       <div class="nav"><button class="btn" data-go="1">Back</button><button class="btn primary" data-go="3">Next: Disputation</button></div>
     </section>
 
@@ -301,11 +308,14 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
         <label for="f-er">Effective response</label>
         <textarea id="f-er" data-key="er" placeholder="What I will do that helps me."></textarea>
       </div>
-      <div class="slider">
-        <label for="s-ba">How strongly do you hold the original belief now?</label>
-        <input type="range" id="s-ba" data-key="ba" min="0" max="100" step="5" value="40">
-        <output for="s-ba" id="o-ba">40%</output>
-      </div>
+      <fieldset>
+        <legend>How strongly do you hold the original belief now?</legend>
+        <div class="seg">
+          <input type="radio" name="ba" id="ba-l" value="Low"><label class="lvl" for="ba-l">Low</label>
+          <input type="radio" name="ba" id="ba-m" value="Medium"><label class="lvl" for="ba-m">Medium</label>
+          <input type="radio" name="ba" id="ba-h" value="High"><label class="lvl" for="ba-h">High</label>
+        </div>
+      </fieldset>
       <div class="nav"><button class="btn" data-go="3">Back</button><button class="btn primary" data-go="5">Review</button></div>
     </section>
 
@@ -382,24 +392,15 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
     promptsEl.appendChild(b);
   });
 
-  /* sliders */
-  function bindSlider(id, out, fmt) {
-    var el = document.getElementById(id), o = document.getElementById(out);
-    function upd() { o.textContent = fmt(el.value); }
-    el.addEventListener('input', upd); upd();
-  }
-  bindSlider('s-ci', 'o-ci', function (v) { return v + ' / 10'; });
-  bindSlider('s-bs', 'o-bs', function (v) { return v + '%'; });
-  bindSlider('s-ba', 'o-ba', function (v) { return v + '%'; });
-
   /* state read straight from the form */
   function val(id) { return document.getElementById(id).value.replace(/\s+$/, ''); }
+  function pick(n) { var r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; }
   function getData() {
     var v = document.querySelector('input[name="verdict"]:checked');
     return {
-      a: val('f-a'), ce: val('f-ce'), ci: val('s-ci'), cp: val('f-cp'), cb: val('f-cb'),
-      b: val('f-b'), bs: val('s-bs'), verdict: v ? v.value : '', d: val('f-d'),
-      et: val('f-et'), er: val('f-er'), ba: val('s-ba')
+      a: val('f-a'), ce: val('f-ce'), ci: pick('ci'), cp: val('f-cp'), cb: val('f-cb'),
+      b: val('f-b'), bs: pick('bs'), verdict: v ? v.value : '', d: val('f-d'),
+      et: val('f-et'), er: val('f-er'), ba: pick('ba')
     };
   }
   function filled(i) {
@@ -452,13 +453,14 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
     root.textContent = '';
     root.appendChild(block('A', 'Act', function (dl) { row(dl, 'What happened', d.a); }));
     root.appendChild(block('C', 'Consequences', function (dl) {
-      row(dl, 'Emotional (intensity ' + d.ci + ' / 10)', d.ce);
+      row(dl, 'Emotional', d.ce);
+      row(dl, 'Intensity', d.ci);
       row(dl, 'Physiological', d.cp);
       row(dl, 'Behavioural', d.cb);
     }));
     root.appendChild(block('B', 'Belief', function (dl) {
       row(dl, 'Belief', d.b);
-      row(dl, 'Strength before', d.bs + '%');
+      row(dl, 'Belief strength before', d.bs);
     }));
     root.appendChild(block('D', 'Disputation', function (dl) {
       var node = null;
@@ -469,7 +471,7 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
     root.appendChild(block('E', 'Effective', function (dl) {
       row(dl, 'Effective thought', d.et);
       row(dl, 'Effective response', d.er);
-      row(dl, 'Original belief strength now', d.ba + '%');
+      row(dl, 'Belief strength now', d.ba);
     }));
   }
 
@@ -547,19 +549,20 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
     section('A', 'Act');
     field('What happened', d.a);
     section('C', 'Consequences');
-    field('Emotional (intensity ' + d.ci + ' / 10)', d.ce);
+    field('Emotional', d.ce);
+    field('Emotional intensity', d.ci);
     field('Physiological', d.cp);
     field('Behavioural', d.cb);
     section('B', 'Belief');
     field('Belief', d.b);
-    field('Strength before', d.bs + '%');
+    field('Belief strength before', d.bs);
     section('D', 'Disputation');
     field('Consequence was', d.verdict);
     field('Dispute', d.d);
     section('E', 'Effective thought and response');
     field('Effective thought', d.et);
     field('Effective response', d.er);
-    field('Original belief strength now', d.ba + '%');
+    field('Belief strength now', d.ba);
 
     var n = doc.getNumberOfPages();
     for (var i = 1; i <= n; i++) {
@@ -617,9 +620,7 @@ fieldset legend { font-weight: 700; font-size: .95rem; padding: 0; margin-bottom
     }
     clearTimeout(armed); armed = null; resetBtn.textContent = 'Start a new round';
     Array.prototype.forEach.call(document.querySelectorAll('textarea'), function (t) { t.value = ''; });
-    document.getElementById('s-ci').value = 5; document.getElementById('s-bs').value = 70; document.getElementById('s-ba').value = 40;
-    ['s-ci', 's-bs', 's-ba'].forEach(function (id) { document.getElementById(id).dispatchEvent(new Event('input')); });
-    var v = document.querySelector('input[name="verdict"]:checked'); if (v) v.checked = false;
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="radio"]:checked'), function (r) { r.checked = false; });
     show(0);
   });
 
